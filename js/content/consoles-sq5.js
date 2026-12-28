@@ -337,3 +337,9 @@ window.SUBJECTS = [
   { id: "laser", name: "Laser safety", color: "#ff4438", planned: true },
   { id: "money", name: "Money and tax basics", color: "#2ee6c0", planned: true }
 ];
+
+// Later topics live in their own files. This puts one in the place reserved for it above.
+window.setTopic = function (subjectId, topic) {
+  const topics = window.SUBJECTS.find((subject) => subject.id === subjectId).topics;
+  topics[topics.findIndex((reserved) => reserved.id === topic.id)] = topic;
+};

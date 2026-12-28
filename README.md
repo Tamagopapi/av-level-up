@@ -2,7 +2,7 @@
 
 A free study app for live event technicians. Pick a topic, pick a class length, and learn at your own pace.
 
-**Now:** Allen & Heath SQ5, gain and patching.
+**Now:** Allen & Heath SQ5: gain and patching, routing and monitor mixes.
 
 ## Open it
 
