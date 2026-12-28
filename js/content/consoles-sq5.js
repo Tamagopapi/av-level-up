@@ -11,6 +11,7 @@ window.SUBJECTS = [
   {
     id: "consoles",
     name: "Consoles",
+    color: "#22d957",
     summary: "Gain, routing, mixes, DCAs and scenes",
     desk: "Allen & Heath SQ5",
     source: {
@@ -329,10 +330,10 @@ window.SUBJECTS = [
       { id: "sq5-test-show", name: "Full test show", planned: true }
     ]
   },
-  { id: "rf", name: "RF mics", planned: true },
-  { id: "dante", name: "Dante and networking", planned: true },
-  { id: "led", name: "LED wall", planned: true },
-  { id: "lighting", name: "Lighting", planned: true },
-  { id: "laser", name: "Laser safety", planned: true },
-  { id: "money", name: "Money and tax basics", planned: true }
+  { id: "rf", name: "RF mics", color: "#ff5f7e", planned: true },
+  { id: "dante", name: "Dante and networking", color: "#ffc62e", planned: true },
+  { id: "led", name: "LED wall", color: "#ff7a2f", planned: true },
+  { id: "lighting", name: "Lighting", color: "#5b7bff", planned: true },
+  { id: "laser", name: "Laser safety", color: "#ff4438", planned: true },
+  { id: "money", name: "Money and tax basics", color: "#2ee6c0", planned: true }
 ];

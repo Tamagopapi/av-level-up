@@ -9,9 +9,9 @@
   const SUBJECTS = window.SUBJECTS;
   const STORE_KEY = "av-level-up";
   const LENGTHS = {
-    short: { name: "Short", time: "About 15 min", level: 1, questions: 3, info: "The essentials, one task, 3 questions" },
-    medium: { name: "Medium", time: "About 30 min", level: 2, questions: 6, info: "More detail, two tasks, 6 questions" },
-    long: { name: "Long", time: "About 60 min", level: 3, questions: 10, info: "Everything, three tasks, 10 questions" }
+    short: { name: "Short", time: "About 15 min", level: 1, knob: 0.25, color: "var(--green)", questions: 3, info: "The essentials, one task, 3 questions" },
+    medium: { name: "Medium", time: "About 30 min", level: 2, knob: 0.5, color: "var(--yellow)", questions: 6, info: "More detail, two tasks, 6 questions" },
+    long: { name: "Long", time: "About 60 min", level: 3, knob: 1, color: "var(--orange)", questions: 10, info: "Everything, three tasks, 10 questions" }
   };
 
   const app = document.getElementById("app");
@@ -171,6 +171,10 @@
   const bullets = (items, tag, className) => el(tag, { class: className }, items.map((item) => el("li", null, rich(item))));
   const outside = (text, url) => el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, text);
 
+  const panel = (...children) => el("section", { class: "panel" }, ...children);
+  const plate = (title, text) => el("section", { class: "plate" }, heading(title), el("p", { class: "lead" }, text));
+  const led = (color) => el("i", { class: "led", style: color ? "--c:" + color : null, "aria-hidden": "true" });
+
   function unverified(text) {
     return el("p", { class: "note" }, el("b", null, "Not verified. "), rich(text));
   }
@@ -206,39 +210,42 @@
     const session = progress.session;
     if (!session) return null;
     const topic = findTopic(session.topic);
-    return el("section", { class: "resume" },
-      el("h2", null, topic.name),
-      el("p", null, `${LENGTHS[session.length].name} class, step ${session.at + 1} of ${session.steps.length}`),
-      el("a", { class: "button", href: "#/class" }, "Continue where I left off"));
+    return el("section", { class: "panel status" },
+      el("div", { class: "lcd" },
+        el("strong", null, topic.name),
+        `${LENGTHS[session.length].name} class, step ${session.at + 1} of ${session.steps.length}`),
+      el("a", { class: "button primary", href: "#/class" }, "Continue where I left off"));
   }
 
   function homeScreen() {
     show("AV Level Up",
-      heading("Pick a subject and start a class"),
-      el("p", { class: "lead" }, "Study when you feel like it, and stop whenever you want."),
-      resumeCard(),
-      el("h2", null, "Subjects"),
-      el("ul", { class: "list" }, SUBJECTS.map((subject) => el("li", null,
-        subject.planned
-          ? el("div", { class: "later" }, subject.name, el("span", { class: "small" }, "Coming later"))
-          : el("a", { href: "#/subject/" + subject.id },
-              el("span", null, el("strong", null, subject.name), el("span", { class: "soft" }, subject.summary)),
-              el("span", { class: "go" }, "Open"))))));
+      el("div", { class: "pair" },
+        plate("Pick a subject and start a class", "Study when you feel like it, and stop whenever you want."),
+        resumeCard() || el("section", { class: "panel status" },
+          el("div", { class: "lcd" }, el("strong", null, "Ready"), "No class open. Press a lit pad to begin."))),
+      panel(
+        el("h2", null, "Subjects"),
+        el("ul", { class: "pads" }, SUBJECTS.map((subject) => {
+          const cap = el("span", { class: "cap", style: "--c:" + subject.color, "aria-hidden": "true" });
+          return el("li", null, subject.planned
+            ? el("div", { class: "pad" }, cap, el("span", null, subject.name, el("small", null, "Coming later")))
+            : el("a", { class: "pad", href: "#/subject/" + subject.id }, cap, el("span", null, subject.name)));
+        }))));
   }
 
   function subjectScreen(subject) {
     show(subject.name,
-      heading(subject.name),
-      el("p", { class: "lead" }, subject.desk),
-      el("ul", { class: "list" }, subject.topics.map((topic) => {
-        if (topic.planned) return el("li", null, el("div", { class: "later" }, topic.name, el("span", { class: "small" }, "Coming later")));
+      plate(subject.name, subject.desk),
+      panel(el("ul", { class: "list" }, subject.topics.map((topic) => {
+        if (topic.planned) return el("li", null, el("div", { class: "later" }, led(), el("span", { class: "name" }, topic.name), el("span", { class: "small" }, "Coming later")));
         const missed = missedIn(topic).length;
-        const label = missed ? `${missed} to review` : progress.topics[topic.id] ? "Done once, repeat any time" : "Start";
+        const label = missed ? `${missed} to review` : progress.topics[topic.id] ? "Done, repeat any time" : "Start";
         return el("li", null, el("a", { href: "#/topic/" + topic.id },
-          el("span", null, el("strong", null, topic.name), el("span", { class: "soft" }, topic.summary)),
-          el("span", { class: "go" }, label)));
+          led(missed ? "var(--orange)" : "var(--green)"),
+          el("span", { class: "name" }, el("strong", null, topic.name), el("span", { class: "soft" }, topic.summary)),
+          el("span", { class: "lcd" }, label)));
       })),
-      el("p", { class: "source" }, subject.source.note, " ", outside("Open the guide", subject.source.url)));
+      el("p", { class: "source" }, subject.source.note, " ", outside("Open the guide", subject.source.url))));
   }
 
   function topicScreen(topic) {
@@ -246,19 +253,18 @@
     const session = progress.session;
     const sameTopic = session && session.topic === topic.id;
     show(topic.name,
-      heading(topic.name),
-      el("p", { class: "lead" }, topic.summary),
+      plate(topic.name, topic.summary),
       sameTopic && resumeCard(),
-      el("h2", null, session ? "Or start a new class" : "How long do you want to study?"),
+      panel(el("h2", null, session ? "Or start a new class" : "How long do you want to study?"),
       session && el("p", { class: "soft" }, "A new class replaces the one you left open. Answers you already marked are kept."),
       el("div", { class: "lengths" }, Object.entries(LENGTHS).map(([id, length]) =>
         el("button", { type: "button", onclick: () => startClass(topic, id) },
+          el("span", { class: "knob", style: `--v:${length.knob};--c:${length.color}`, "aria-hidden": "true" }),
           el("strong", null, length.name), el("span", null, length.time), el("span", { class: "soft small" }, length.info)))),
-      el("p", { class: "soft small" }, "Times are rough. Nothing counts down."),
-      missed.length > 0 && [
+      el("p", { class: "soft small" }, "Times are rough. Nothing counts down.")),
+      missed.length > 0 && panel(
         el("h2", null, "Coming back in your next class"),
-        bullets(missed.map((q) => q.weak), "ul", "points")
-      ],
+        bullets(missed.map((q) => q.weak), "ul", "points")),
       claudeSection(topic));
   }
 
@@ -280,12 +286,13 @@
     }[step.type]();
 
     show(topic.name,
-      el("div", { class: "where" },
-        el("span", null, names[step.type]),
-        el("span", null, `Step ${session.at + 1} of ${session.steps.length}`)),
-      el("div", { class: "track", "aria-hidden": "true" },
-        el("div", { style: `width:${((session.at + 1) / session.steps.length) * 100}%` })),
-      parts,
+      panel(
+        el("div", { class: "where" },
+          el("span", { class: "is-" + step.type }, led(), names[step.type]),
+          el("span", null, `Step ${session.at + 1} of ${session.steps.length}`)),
+        el("div", { class: "track", "aria-hidden": "true" }, session.steps.map((s, i) =>
+          el("i", { class: `is-${s.type}${i <= session.at ? " on" : ""}` })))),
+      el("section", { class: "panel step" }, ...parts),
       el("div", { class: "nav" },
         session.at > 0 ? el("button", { type: "button", onclick: () => move(-1) }, "Back") : el("span"),
         step.type === "recap"
@@ -314,7 +321,7 @@
       part.body.map((text) => el("p", null, rich(text))),
       part.path && el("ol", { class: "path" }, part.path.map(([name, info]) => el("li", null, el("strong", null, name), info))),
       part.meter && el("ul", { class: "meter" }, part.meter.map(([level, colour, hex]) =>
-        el("li", null, el("i", { style: "background:" + hex }), el("span", null, level), el("strong", null, colour)))),
+        el("li", null, el("i", { style: "--c:" + hex, "aria-hidden": "true" }), el("span", null, level), el("strong", null, colour)))),
       part.steps && bullets(part.steps, "ol", "steps"),
       part.points && bullets(part.points, "ul", "points"),
       part.tip && unverified("General tip, not from the guide: " + part.tip),
@@ -378,7 +385,7 @@
       next.disabled = !state.result;
       if (!state.shown) return area.replaceChildren();
       const choice = (result, text) => el("button", {
-        type: "button", class: "choice", "aria-pressed": String(state.result === result),
+        type: "button", class: "choice " + result, "aria-pressed": String(state.result === result),
         onclick: () => {
           mark(result);
           draw();
@@ -386,7 +393,7 @@
         }
       }, text);
       area.replaceChildren(
-        el("div", { class: "answer" },
+        el("div", { class: "answer plate" },
           state.text.trim() && [el("h2", null, "You said"), el("p", { class: "quote" }, state.text)],
           el("h2", { tabindex: "-1" }, "The answer"),
           el("p", null, rich(question.answer)),
@@ -413,7 +420,7 @@
         : el("p", { class: "good" }, "Nothing missed this time."),
       el("h2", null, "What you covered"),
       bullets(lessons, "ul", "points"),
-      claudeSection(topic)
+      claudeParts(topic)
     ].flat();
   }
 
@@ -440,7 +447,9 @@
     ].join("\n");
   }
 
-  function claudeSection(topic) {
+  const claudeSection = (topic) => panel(...claudeParts(topic));
+
+  function claudeParts(topic) {
     const text = tutorPrompt(topic);
     const box = el("textarea", { id: "prompt", readonly: "", rows: "8", "aria-label": "Tutor prompt" });
     box.value = text;
@@ -459,13 +468,14 @@
       say(copied ? "Prompt copied. Paste it into Claude." : "Select the text in the box and copy it yourself.");
     }
     const details = el("details", null, el("summary", null, "See the prompt"), box);
-    return el("section", null,
+    return [
       el("h2", null, "Keep practising with Claude"),
       el("p", null, "This copies a tutor prompt with your topic and weak spots. Paste it into a new chat."),
       el("div", { class: "row" },
         el("button", { type: "button", onclick: copy }, "Continue with Claude"),
         outside("Open Claude", "https://claude.ai/new")),
-      details);
+      details
+    ];
   }
 
   /* ---------- Export and import ---------- */
@@ -499,7 +509,7 @@
         return;
       }
       const count = Object.keys(data.questions).length;
-      confirmArea.replaceChildren(el("div", { class: "answer" },
+      confirmArea.replaceChildren(el("div", { class: "answer plate" },
         el("p", null, `This file has ${count} answered ${count === 1 ? "question" : "questions"}. Importing it replaces the progress on this device.`),
         el("div", { class: "row" },
           el("button", { type: "button", class: "primary", onclick: () => { progress = data; save(); render(); say("Progress imported."); } }, "Replace my progress"),
@@ -507,18 +517,17 @@
     }
 
     show("My progress",
-      heading("My progress"),
-      el("p", { class: "lead" }, answered.length
-        ? `${answered.length} questions answered, ${missed} to review.`
+      plate("My progress", answered.length
+        ? `${answered.length} ${answered.length === 1 ? "question" : "questions"} answered, ${missed} to review.`
         : "Nothing saved yet. Your answers will show up here after your first questions."),
-      el("h2", null, "Move to another device"),
+      panel(el("h2", null, "Move to another device"),
       el("p", null, "Progress stays in this browser. To continue on your tablet, export a file here, send it to the tablet, then import it there."),
       el("div", { class: "row" },
         el("button", { type: "button", class: "primary", onclick: exportFile }, "Export progress"),
         el("button", { type: "button", onclick: () => picker.click() }, "Import progress")),
       picker,
       confirmArea,
-      el("p", { class: "soft small" }, "The file includes what you typed in a class you haven't finished, so keep it to yourself."));
+      el("p", { class: "soft small" }, "The file includes what you typed in a class you haven't finished, so keep it to yourself.")));
   }
 
   /* ---------- Choosing the screen from the address ---------- */
