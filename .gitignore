@@ -1,0 +1,15 @@
+# Files Git must never upload. The website is public.
+
+# Private notes
+HANDOVER.md
+
+# Claude Code settings for this computer
+.claude/
+
+# Manuals (copyrighted) and personal screenshots
+*.pdf
+screenshots/
+Screenshot*
+
+# Exported study progress
+av-level-up-progress*.json
