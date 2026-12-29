@@ -307,6 +307,7 @@ summary { padding: 10px 0; color: var(--soft); cursor: pointer; }
   .path { grid-template-columns: 1fr; }
   .path li:not(:last-child)::after { content: "↓"; right: auto; left: 18px; top: auto; bottom: -28px; transform: none; }
   .list a { flex-wrap: wrap; }
+  .list a .name { flex-basis: calc(100% - 60px); }
   .list .lcd { margin-left: 27px; }
   .track { gap: 2px; padding: 5px; }
   .nav button { flex: 1; min-width: 0; padding-inline: 12px; }
