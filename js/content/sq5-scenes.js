@@ -205,9 +205,9 @@ window.setTopic("consoles", {
       level: 1,
       weak: "Storing changes before a recall",
       ask: "You spend ten minutes improving the EQ on the lavs. Then you recall the next scene, and your EQ is gone. What happened, and how do you avoid it?",
-      answer: "The recall replaced the current state with the stored one. Store your changes into every scene that needs them, or block that setting before you recall.",
-      why: "The desk doesn't store by itself. A scene only knows what was there when you touched [Store].",
-      pages: [68, 71]
+      answer: "The recall replaced the current state with the stored one. Store the scene you are in before you leave it. If the new EQ must stay for the later scenes too, block the EQ setting of the inputs before you recall.",
+      why: "The desk doesn't store by itself. A scene only knows what was there when you touched [Store]. Don't store the current desk over your later scenes, because you would lose the mutes and levels that make each one different.",
+      pages: [68, 71, 74]
     },
     {
       id: "s-gain",
